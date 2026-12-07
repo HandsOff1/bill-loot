@@ -14,7 +14,7 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Missing image data.' });
     }
 
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent';
     const response = await fetch(url, {
       method: 'POST',
       headers: {
@@ -45,11 +45,15 @@ module.exports = async function handler(req, res) {
 
     const data = await response.json();
     if (!response.ok) {
-      return res.status(response.status).json({ error: data.error?.message || 'Gemini API error' });
+      const statusCode = response.status === 404 ? 502 : response.status;
+      return res.status(statusCode).json({
+        error: data.error?.message || `Gemini API error (${response.status})`
+      });
     }
 
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '{"items":[]}';
-    const parsed = JSON.parse(text);
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{"items":[]}';
+    const cleanedText = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+    const parsed = JSON.parse(cleanedText);
     return res.status(200).json({ items: Array.isArray(parsed.items) ? parsed.items : [] });
   } catch (err) {
     return res.status(500).json({ error: 'Failed to scan bill: ' + err.message });
