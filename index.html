@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#10b981">
+    <title>Bill Loot</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        arcade: ['Fredoka', '"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        :root {
+            --bg-quest: #f4f7f2;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-quest);
+            background-image: radial-gradient(#d1e7dd 1.2px, transparent 1.2px);
+            background-size: 20px 20px;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-arcade {
+            font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Chunky 3D Arcade Buttons */
+        .btn-3d {
+            transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.1s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+        }
+        .btn-3d-emerald {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            border-bottom: 4px solid #047857;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        }
+        .btn-3d-emerald:active {
+            border-bottom-width: 1px;
+            box-shadow: 0 1px 4px rgba(16, 185, 129, 0.2);
+        }
+        .btn-3d-amber {
+            background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+            border-bottom: 4px solid #b45309;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+        }
+        .btn-3d-amber:active {
+            border-bottom-width: 1px;
+        }
+        .btn-3d-white {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-bottom: 4px solid #cbd5e1;
+        }
+        .btn-3d-white:active {
+            border-bottom-width: 2px;
+            transform: translateY(2px);
+        }
+
+        /* Cozy RPG Card */
+        .quest-card {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-bottom: 4px solid #cbd5e1;
+            border-radius: 1.25rem;
+        }
+
+        /* Page Transitions */
+        .page-section {
+            display: none;
+            animation: pagePopIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .page-section.active {
+            display: block;
+        }
+        @keyframes pagePopIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Mascot Animations */
+        @keyframes mascotIdle {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-3px) rotate(2deg); }
+        }
+        .mascot-idle {
+            animation: mascotIdle 2.4s ease-in-out infinite;
+        }
+        @keyframes mascotCelebrate {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.24) translateY(-8px) rotate(-10deg); }
+            50% { transform: scale(1.18) translateY(-4px) rotate(10deg); }
+            75% { transform: scale(1.1) translateY(-6px) rotate(-5deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .mascot-celebrate {
+            animation: mascotCelebrate 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Streak Flame Glow */
+        @keyframes flamePulse {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 3px rgba(249, 115, 22, 0.55)); }
+            50% { transform: scale(1.14); filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.95)); }
+        }
+        .flame-glow {
+            animation: flamePulse 1.6s ease-in-out infinite;
+        }
+
+        /* Day Tile Stamp Animation */
+        @keyframes tileStamp {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+        .tile-stamped {
+            animation: tileStamp 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Floating +XP / +₹ Popups */
+        @keyframes floatUpFade {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+            25% { opacity: 1; transform: translate(-50%, -18px) scale(1.12); }
+            100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
+        }
+        .floating-pop {
+            position: fixed;
+            pointer-events: none;
+            z-index: 95;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+            animation: floatUpFade 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Laser Scanning Beam Animation */
+        @keyframes laserSweep {
+            0% { top: 4%; opacity: 0.95; }
+            50% { top: 92%; opacity: 1; }
+            100% { top: 4%; opacity: 0.95; }
+        }
+        .laser-beam {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #10b981, #a7f3d0, #10b981, transparent);
+            box-shadow: 0 0 14px 4px rgba(16, 185, 129, 0.78), 0 0 28px 8px rgba(52, 211, 153, 0.45);
+            animation: laserSweep 1.75s ease-in-out infinite;
+            z-index: 10;
+        }
+
+        /* List Item Entrance / Exit */
+        @keyframes slideInItem {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .item-enter {
+            animation: slideInItem 0.22s ease-out;
+        }
+        .item-exit {
+            opacity: 0;
+            transform: translateX(24px) scale(0.95);
+            transition: all 0.2s ease-in;
+        }
+
+        /* XP Bar Shimmer */
+        @keyframes barShimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+        .bar-shine::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+            animation: barShimmer 2.4s infinite;
+        }
+
+        /* Soft Pulse for Check Today */
+        @keyframes softGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        }
+        .glow-pulse {
+            animation: softGlow 2s infinite;
+        }
+
+        /* Safe Area Bottom Padding */
+        .pb-arcade {
+            padding-bottom: calc(6.2rem + env(safe-area-inset-bottom, 0px));
+        }
+
+        /* Non-blocking Confetti Canvas Overlay */
+        #fx-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Celebratory Particle Canvas Overlay -->
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- ========================================== -->
+    <!-- TOP GAME HUD                               -->
+    <!-- ========================================== -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-slate-200 shadow-sm">
+        <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Mascot & Player Rank -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button id="mascot-btn" type="button" class="relative w-14 h-12 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-100 border-2 border-emerald-300 border-b-4 border-b-emerald-500 flex items-center justify-center shrink-0 shadow-sm cursor-pointer active:scale-95 transition-transform overflow-visible p-0.5" title="Tap Bill Loot Buddy!">
+                        <!-- Custom/Local Logo Image (swapped in only after successful load) -->
+                        <img id="mascot-img" alt="Bill Loot Logo" class="hidden w-full h-full object-contain mascot-idle drop-shadow-sm rounded-xl">
+                        <!-- Crisp Inline SVG Mascot (visible by default & fallback) -->
+                        <svg id="mascot-svg" class="w-12 h-11 mascot-idle drop-shadow-sm" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Bill Loot Mascot">
+                            <path d="M16 74C8 56 20 32 45 24C70 16 102 22 108 46C114 70 96 96 66 98C36 100 22 88 16 74Z" fill="#2EA45C"/>
+                            <!-- Lettuce -->
+                            <path d="M36 42C28 36 28 24 37 22C39 14 50 13 54 21C60 22 60 32 54 38L36 42Z" fill="#52A428" stroke="#367019" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M40 38C35 32 36 25 42 24C44 19 50 19 52 24" stroke="#7ED946" stroke-width="2" stroke-linecap="round"/>
+                            <!-- Tomato -->
+                            <circle cx="51" cy="34" r="10.5" fill="#E5391F" stroke="#991B1B" stroke-width="1.8"/>
+                            <ellipse cx="47.5" cy="30.5" rx="3" ry="1.8" transform="rotate(-25 47.5 30.5)" fill="#FCA5A5" opacity="0.7"/>
+                            <path d="M51 24L49 27M51 24L53 27M51 24V21.5" stroke="#15803D" stroke-width="2" stroke-linecap="round"/>
+                            <!-- Bananas -->
+                            <path d="M59 38C56 29 59 18 66 14C65 21 66 30 72 36L59 38Z" fill="#FACC15" stroke="#A16207" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M65 37C63 29 66 20 72 17C70 24 72 31 78 35L65 37Z" fill="#FDE047" stroke="#A16207" stroke-width="1.6" stroke-linejoin="round"/>
+                            <path d="M66 14L69 12" stroke="#78350F" stroke-width="3" stroke-linecap="round"/>
+                            <!-- Blue Milk Carton -->
+                            <path d="M73 22L81 19L88 24V38H73V22Z" fill="#3B82F6" stroke="#1D4ED8" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M73 22L80 26L88 24" stroke="#93C5FD" stroke-width="1.5"/>
+                            <circle cx="81" cy="27" r="3" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+                            <!-- Carrot -->
+                            <path d="M89 19C86 13 90 10 93 15C96 10 101 13 96 19C101 17 102 22 95 23" fill="#4ADE80" stroke="#15803D" stroke-width="1.6" stroke-linejoin="round"/>
+                            <path d="M85 38L90 22C92 20 97 22 97 26L91 40L85 38Z" fill="#F97316" stroke="#C2410C" stroke-width="1.8" stroke-linejoin="round"/>
+                            <!-- Flexing Left Arm -->
+                            <path d="M40 69C29 69 24 63 25 53" stroke="#D99552" stroke-width="8" stroke-linecap="round"/>
+                            <circle cx="25" cy="49" r="7" fill="#E5A96C" stroke="#9A5B25" stroke-width="2"/>
+                            <!-- Paper Bag Body -->
+                            <path d="M38 38L84 34L89 90L43 94L38 38Z" fill="#E0A463" stroke="#9A5B25" stroke-width="2.5" stroke-linejoin="round"/>
+                            <path d="M38 38L43 94L37 88L33 41L38 38Z" fill="#C68642" stroke="#9A5B25" stroke-width="2" stroke-linejoin="round"/>
+                            <!-- Eyebrows & Eyes -->
+                            <path d="M49 48C52 45 56 44 59 46" stroke="#4A2511" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M68 45C71 43 75 43 78 46" stroke="#4A2511" stroke-width="3" stroke-linecap="round"/>
+                            <ellipse cx="55" cy="58" rx="6.5" ry="8" fill="#FFFFFF" stroke="#4A2511" stroke-width="1.6"/>
+                            <ellipse cx="73" cy="56.5" rx="6.5" ry="8" fill="#FFFFFF" stroke="#4A2511" stroke-width="1.6"/>
+                            <circle cx="56.5" cy="58.5" r="4" fill="#2D160B"/>
+                            <circle cx="74.5" cy="57" r="4" fill="#2D160B"/>
+                            <circle cx="54.8" cy="56" r="1.6" fill="#FFFFFF"/>
+                            <circle cx="72.8" cy="54.5" r="1.6" fill="#FFFFFF"/>
+                            <!-- Happy Mouth -->
+                            <path d="M56 70C59 79 71 78 73 69C68 70 61 70.5 56 70Z" fill="#4A2511"/>
+                            <path d="M60 75C63 72.5 67 72.5 69.5 75C67 77.5 62.5 77.5 60 75Z" fill="#EF6C6C"/>
+                            <!-- Serrated Receipt -->
+                            <g transform="rotate(14 95 66)">
+                                <path d="M86 40L89 42L92 40L95 42L98 40L101 42L104 40V86L101 84L98 86L95 84L92 86L89 84L86 86V40Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.6"/>
+                                <line x1="90" y1="49" x2="100" y2="49" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="90" y1="55" x2="97" y2="55" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="90" y1="61" x2="100" y2="61" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="90" y1="67" x2="96" y2="67" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+                                <line x1="90" y1="73" x2="100" y2="73" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+                            </g>
+                            <circle cx="99" cy="70" r="6" fill="#E5A96C" stroke="#9A5B25" stroke-width="2"/>
+                        </svg>
+                    </button>
+
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-arcade text-sm sm:text-base font-bold tracking-wide leading-none">
+                                <span class="text-amber-500">Bill</span><span class="text-emerald-600">Loot</span>
+                            </span>
+                            <span class="text-slate-300 text-[10px]">•</span>
+                            <span id="hud-level-badge" class="px-1.5 py-0.5 rounded-md bg-amber-400 text-amber-950 font-arcade text-[10px] font-bold border-b-2 border-amber-600 leading-none">Lv.1</span>
+                        </div>
+                        <h1 id="hud-rank-title" class="font-arcade text-xs sm:text-sm font-bold text-slate-800 truncate leading-tight mt-0.5">Market Novice</h1>
+                        <!-- XP Bar -->
+                        <div class="mt-1 flex items-center gap-2">
+                            <div class="relative w-24 sm:w-36 h-2.5 bg-slate-200 rounded-full overflow-hidden border border-slate-300/80">
+                                <div id="hud-xp-bar" class="relative h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-500 bar-shine" style="width: 0%"></div>
+                            </div>
+                            <span id="hud-xp-text" class="text-[10px] font-bold text-slate-500 whitespace-nowrap">0 / 100 XP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Streak + Global Month + Sound -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <!-- Daily Streak Pill -->
+                    <div class="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-orange-50 border-2 border-orange-200 text-orange-700" title="Daily Activity Streak">
+                        <span class="text-sm leading-none flame-glow" aria-hidden="true">🔥</span>
+                        <span id="hud-streak-count" class="font-arcade text-xs sm:text-sm font-bold leading-none">1</span>
+                    </div>
+
+                    <!-- Global Month Selector -->
+                    <div class="flex items-center bg-slate-100 border-2 border-slate-200 rounded-xl px-2 py-1">
+                        <input type="month" id="global-month-picker" aria-label="Select Month" class="text-xs sm:text-sm font-bold text-slate-700 bg-transparent focus:outline-none cursor-pointer w-[108px] sm:w-[126px]">
+                    </div>
+
+                    <!-- Sound Effects Toggle -->
+                    <button id="sound-toggle-btn" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 flex items-center justify-center text-slate-700 transition-colors cursor-pointer" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+                        <span id="sound-icon" class="text-base leading-none">🔊</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- MAIN CONTENT AREA                          -->
+    <!-- ========================================== -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-4 pt-4 pb-arcade">
+
+        <!-- ========================================== -->
+        <!-- ON-DEVICE ALL-TIME SEARCH BAR              -->
+        <!-- ========================================== -->
+        <div class="mb-4 relative z-20">
+            <div class="quest-card px-3.5 py-2.5 flex items-center gap-2.5 focus-within:border-emerald-500 transition-colors">
+                <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                    type="text"
+                    id="global-search-input"
+                    autocomplete="off"
+                    placeholder="Search past buys & daily quests across all months..."
+                    class="w-full bg-transparent text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                >
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-100 text-[10px] font-arcade font-bold text-slate-500 shrink-0">
+                    All Time
+                </span>
+                <button
+                    type="button"
+                    id="global-search-clear"
+                    class="hidden px-2 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors shrink-0 cursor-pointer"
+                    title="Clear search"
+                    aria-label="Clear search"
+                >
+                    ✕
+                </button>
+            </div>
+
+            <!-- Live On-Device Search Results Panel -->
+            <div id="global-search-results" class="hidden mt-2 quest-card overflow-hidden shadow-lg item-enter"></div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PAGE 1: LOOT LOG (RANDOM BUYS)             -->
+        <!-- ========================================== -->
+        <section id="page-random" class="page-section active space-y-4">
+            <!-- Section Banner -->
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+                        <span>🛍️</span> Loot Log
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">Scan a grocery bill or log random buys for XP!</p>
+                </div>
+                <div class="text-right bg-emerald-100/90 border-2 border-emerald-300 rounded-2xl px-3.5 py-1.5 shrink-0">
+                    <p class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider">Random Buys Total</p>
+                    <p id="random-month-total" class="font-arcade text-lg sm:text-xl font-bold text-emerald-700 leading-tight">₹0</p>
+                </div>
+            </div>
+
+            <!-- Action Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <!-- AI Laser Bill Scanner Card -->
+                <div class="md:col-span-5 rounded-3xl p-5 text-white bg-gradient-to-br from-emerald-500 via-teal-600 to-emerald-700 border-2 border-emerald-400 border-b-4 border-b-emerald-800 shadow-md flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/20 text-amber-300 text-xs font-arcade font-semibold mb-2.5">
+                            <span>✨</span>
+                            <span>AI Laser Scanner • +35 XP</span>
+                        </span>
+                        <h3 class="text-xl font-bold leading-snug">Snap a Grocery Bill</h3>
+                        <p class="text-xs sm:text-sm text-emerald-50/90 mt-1">Take a photo or upload a bill to auto-extract items & prices.</p>
+                    </div>
+                    <div class="mt-5">
+                        <input type="file" id="bill-image-input" accept="image/*" class="hidden">
+                        <button id="scan-bill-btn" type="button" class="btn-3d btn-3d-amber w-full py-3 px-4 text-amber-950 rounded-2xl font-arcade font-bold text-sm flex items-center justify-center gap-2">
+                            <span class="text-base leading-none">📸</span>
+                            <span>Scan Grocery Bill</span>
+                        </button>
+                    </div>
+                    <!-- Friendly Endpoint Status Banner (if /api/scan is unavailable in preview) -->
+                    <div id="scanner-status-alert" class="hidden mt-3 p-3 rounded-2xl bg-black/25 border border-amber-300/50 text-left">
+                        <p id="scanner-status-msg" class="text-[11px] font-medium text-amber-100 leading-snug">
+                            Scanner endpoint /api/scan unavailable in preview — deploy with api/scan.js on Vercel, or add items manually below.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Manual Input Card -->
+                <div class="md:col-span-7 quest-card p-5">
+                    <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-700 font-arcade font-bold flex items-center justify-center">+</span>
+                        Quick Manual Entry
+                    </h3>
+                    <form id="manual-buy-form" class="space-y-3">
+                        <div>
+                            <label for="manual-name" class="block text-xs font-bold text-slate-600 mb-1">Product Name</label>
+                            <input type="text" id="manual-name" required placeholder="e.g., Fresh Mangoes, Basmati Rice" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50/60 focus:bg-white text-sm font-medium focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="manual-price" class="block text-xs font-bold text-slate-600 mb-1">Price (₹)</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
+                                    <input type="number" id="manual-price" required min="0.01" step="0.01" placeholder="0.00" class="w-full pl-8 pr-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50/60 focus:bg-white text-sm font-bold focus:outline-none focus:border-emerald-500 transition-colors">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="manual-date" class="block text-xs font-bold text-slate-600 mb-1">Date</label>
+                                <input type="date" id="manual-date" required class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50/60 focus:bg-white text-sm font-semibold focus:outline-none focus:border-emerald-500 transition-colors">
+                            </div>
+                        </div>
+                        <button type="submit" id="manual-add-btn" class="btn-3d btn-3d-emerald w-full py-3 px-4 text-white rounded-2xl font-arcade font-bold text-sm flex items-center justify-center gap-2">
+                            <span>🪙</span>
+                            <span>Add Loot (+15 XP)</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Logged Random Buys List -->
+            <div class="quest-card overflow-hidden">
+                <div class="px-4 py-3 bg-slate-50/80 border-b-2 border-slate-100 flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                        <span>🧾</span>
+                        <span>Collected Items (<span id="random-items-count">0</span>)</span>
+                    </h3>
+                    <span id="random-month-label" class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full"></span>
+                </div>
+                <div id="random-expense-list" class="divide-y divide-slate-100"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PAGE 2: DAILY QUESTS (MONTHLY TRACKER)     -->
+        <!-- ========================================== -->
+        <section id="page-monthly" class="page-section space-y-4">
+            <!-- Header -->
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+                        <span>⚔️</span> Daily Quests
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">Stamp days you took the item. Unchecked days = ₹0!</p>
+                </div>
+                <div class="text-right bg-amber-50 border-2 border-amber-300 rounded-2xl px-3.5 py-1.5 shrink-0">
+                    <p class="text-[10px] font-bold text-amber-800 uppercase tracking-wider">Quests Total</p>
+                    <p id="monthly-tracker-grand-total" class="font-arcade text-lg sm:text-xl font-bold text-amber-700 leading-tight">₹0</p>
+                </div>
+            </div>
+
+            <!-- Add Recurring Daily Quest Form Card -->
+            <div class="quest-card p-4 sm:p-5">
+                <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 font-arcade font-bold flex items-center justify-center">+</span>
+                    Start a Recurring Daily Quest
+                </h3>
+                <form id="recurring-item-form" class="space-y-3">
+                    <!-- Emoji Picker -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1.5">Pick Quest Icon</label>
+                        <div id="emoji-picker-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-6">
+                            <label for="recurring-name" class="block text-xs font-bold text-slate-600 mb-1">Item Name</label>
+                            <input type="text" id="recurring-name" required placeholder="e.g., Milk (1L), Newspaper, Tiffin" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50/60 focus:bg-white text-sm font-medium focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label for="recurring-price" class="block text-xs font-bold text-slate-600 mb-1">Fixed Daily Price (₹)</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
+                                <input type="number" id="recurring-price" required min="0.5" step="0.5" placeholder="60" class="w-full pl-7 pr-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50/60 focus:bg-white text-sm font-bold focus:outline-none focus:border-emerald-500">
+                            </div>
+                        </div>
+                        <div class="sm:col-span-3 flex items-end">
+                            <button type="submit" id="recurring-add-btn" class="btn-3d btn-3d-emerald w-full py-2.5 px-4 text-white rounded-xl font-arcade font-bold text-sm flex items-center justify-center gap-1.5">
+                                <span>⚔️</span>
+                                <span>Start Quest</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Active Quests Subtitle -->
+            <div class="flex items-center justify-between px-1">
+                <p id="monthly-tracker-subtitle" class="text-xs font-bold text-slate-500 uppercase tracking-wider">0 active quests</p>
+            </div>
+
+            <!-- Recurring Quest Cards Container -->
+            <div id="recurring-items-container" class="space-y-4"></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PAGE 3: HERO STATS & VAULT                 -->
+        <!-- ========================================== -->
+        <section id="page-summary" class="page-section space-y-4">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2">
+                    <span>🏆</span> Hero Stats & Vault
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 font-medium">Your monthly treasury, RPG split, badges & local vault.</p>
+            </div>
+
+            <!-- Grand Total Hero Card -->
+            <div class="rounded-3xl p-6 text-white bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 border-2 border-slate-700 border-b-4 border-b-black shadow-lg relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-emerald-500/20 blur-2xl pointer-events-none"></div>
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-arcade font-semibold">
+                        Treasury — <span id="summary-month-label">Current Month</span>
+                    </span>
+                    <span class="text-2xl">🪙</span>
+                </div>
+                <p id="summary-grand-total" class="font-arcade text-4xl sm:text-5xl font-bold mt-2 tracking-tight text-amber-300">₹0</p>
+
+                <!-- Quick Split Cards -->
+                <div class="grid grid-cols-2 gap-3 mt-4">
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-3">
+                        <p class="text-[11px] font-bold text-amber-300 flex items-center gap-1"><span>🛍️</span> Random Buys</p>
+                        <p id="summary-random-card-val" class="font-arcade text-lg sm:text-xl font-bold text-white mt-0.5">₹0</p>
+                    </div>
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-3">
+                        <p class="text-[11px] font-bold text-emerald-300 flex items-center gap-1"><span>⚔️</span> Daily Quests</p>
+                        <p id="summary-monthly-card-val" class="font-arcade text-lg sm:text-xl font-bold text-white mt-0.5">₹0</p>
+                    </div>
+                </div>
+
+                <!-- RPG HP / Mana Split Bars -->
+                <div class="mt-4 space-y-3 pt-4 border-t border-white/10">
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-amber-300 flex items-center gap-1.5"><span>🛍️</span> Random Loot Share</span>
+                            <span><span id="summary-random-total" class="text-white">₹0</span> <span id="pct-random" class="text-amber-300 ml-1">(0%)</span></span>
+                        </div>
+                        <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700 p-0.5">
+                            <div id="bar-random" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full transition-all duration-700" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-emerald-300 flex items-center gap-1.5"><span>⚔️</span> Daily Quests Share</span>
+                            <span><span id="summary-monthly-total" class="text-white">₹0</span> <span id="pct-monthly" class="text-emerald-300 ml-1">(0%)</span></span>
+                        </div>
+                        <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700 p-0.5">
+                            <div id="bar-monthly" class="h-full bg-gradient-to-r from-emerald-400 to-teal-400 rounded-full transition-all duration-700" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Per-Item Monthly Quest Breakdown -->
+            <div class="quest-card overflow-hidden">
+                <div class="px-4 py-3 bg-slate-50/80 border-b-2 border-slate-100">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                        <span>📋</span>
+                        <span>Monthly Quests Breakdown</span>
+                    </h3>
+                </div>
+                <div id="summary-monthly-breakdown" class="divide-y divide-slate-100"></div>
+            </div>
+
+            <!-- 6 Unlockable Achievement Badges -->
+            <div class="quest-card p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <span>🏅</span> Achievement Badges
+                    </h3>
+                    <span id="badges-count-pill" class="text-xs font-arcade font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">0 / 6 Unlocked</span>
+                </div>
+                <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+            </div>
+
+            <!-- On-Device Vault Controls (100% Local, Zero API Key Prompts) -->
+            <div class="quest-card p-5 space-y-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 text-xl flex items-center justify-center shrink-0">
+                        🛡️
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">On-Device Vault</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">All expenses, quests, XP, and custom logo are saved locally on your device.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button id="export-json-btn" type="button" class="btn-3d btn-3d-white py-2.5 px-3 rounded-xl text-slate-700 text-xs font-bold flex items-center justify-center gap-2">
+                        <span>📦</span>
+                        <span>Export JSON Backup</span>
+                    </button>
+
+                    <div class="flex">
+                        <input type="file" id="import-json-input" accept="application/json,.json" class="hidden">
+                        <button id="import-json-btn" type="button" class="btn-3d btn-3d-white w-full py-2.5 px-3 rounded-xl text-slate-700 text-xs font-bold flex items-center justify-center gap-2">
+                            <span>📥</span>
+                            <span>Import JSON Backup</span>
+                        </button>
+                    </div>
+
+                    <button id="export-csv-btn" type="button" class="btn-3d btn-3d-white py-2.5 px-3 rounded-xl text-slate-700 text-xs font-bold flex items-center justify-center gap-2">
+                        <span>📊</span>
+                        <span>Export CSV</span>
+                    </button>
+
+                    <div class="flex gap-2">
+                        <input type="file" id="custom-logo-input" accept="image/*" class="hidden">
+                        <button id="set-logo-btn" type="button" class="btn-3d btn-3d-white flex-1 py-2.5 px-3 rounded-xl text-slate-700 text-xs font-bold flex items-center justify-center gap-2">
+                            <span>🖼️</span>
+                            <span>Set Logo Image</span>
+                        </button>
+                        <button id="reset-logo-btn" type="button" class="btn-3d btn-3d-white py-2.5 px-3 rounded-xl text-slate-500 hover:text-slate-700 text-xs font-bold" title="Reset Logo">
+                            Reset Logo
+                        </button>
+                    </div>
+
+                    <button id="reset-data-btn" type="button" class="sm:col-span-2 btn-3d py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 border-b-4 border-b-rose-300 text-rose-600 text-xs font-bold flex items-center justify-center gap-2">
+                        <span>🗑️</span>
+                        <span>Reset All Data</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- FIXED ARCADE BOTTOM NAVIGATION BAR         -->
+    <!-- ========================================== -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t-2 border-slate-200 px-3 pt-2 pb-[calc(0.6rem+env(safe-area-inset-bottom,0px))] shadow-[0_-4px_20px_rgba(0,0,0,0.05)]" aria-label="Arcade Navigation">
+        <div class="grid grid-cols-3 gap-2 max-w-md mx-auto">
+            <button type="button" data-tab="random" class="nav-tab-btn btn-3d flex flex-col items-center justify-center py-2 rounded-2xl font-arcade transition-all">
+                <span class="text-lg leading-none mb-0.5">🛍️</span>
+                <span class="text-[11px] font-bold">Loot Log</span>
+            </button>
+            <button type="button" data-tab="monthly" class="nav-tab-btn btn-3d flex flex-col items-center justify-center py-2 rounded-2xl font-arcade transition-all">
+                <span class="text-lg leading-none mb-0.5">⚔️</span>
+                <span class="text-[11px] font-bold">Daily Quests</span>
+            </button>
+            <button type="button" data-tab="summary" class="nav-tab-btn btn-3d flex flex-col items-center justify-center py-2 rounded-2xl font-arcade transition-all">
+                <span class="text-lg leading-none mb-0.5">🏆</span>
+                <span class="text-[11px] font-bold">Hero Stats</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- MODAL: AI LASER BILL SCANNER & REVIEW      -->
+    <!-- ========================================== -->
+    <div id="scan-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl border-2 border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-50 border-b-2 border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 text-base flex items-center justify-center">
+                        📸
+                    </span>
+                    <h3 id="scan-modal-title" class="text-base font-bold text-slate-900">Review Scanned Loot</h3>
+                </div>
+                <button id="scan-modal-close-btn" type="button" class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-200/70 font-bold cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Laser Scanning State -->
+            <div id="scan-loading" class="p-6 text-center space-y-4 hidden">
+                <div class="relative w-full max-w-[240px] h-64 mx-auto rounded-2xl overflow-hidden border-4 border-emerald-500 bg-slate-900 shadow-lg">
+                    <img id="scan-preview-img" src="" alt="Receipt Preview" class="w-full h-full object-cover opacity-85">
+                    <div class="laser-beam"></div>
+                    <div class="absolute inset-0 bg-emerald-500/10 pointer-events-none"></div>
+                </div>
+                <div>
+                    <p class="font-arcade text-base font-bold text-emerald-700 animate-pulse">Scanning Receipt Loot...</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Extracting product names & prices via /api/scan</p>
+                </div>
+            </div>
+
+            <!-- Editable Review State -->
+            <div id="scan-review-content" class="flex-1 overflow-y-auto p-5 space-y-3.5 hidden">
+                <div class="flex items-center justify-between bg-emerald-50/80 p-3 rounded-2xl border-2 border-emerald-200">
+                    <label for="scan-date-input" class="text-xs font-bold text-emerald-900">Receipt Date</label>
+                    <input type="date" id="scan-date-input" class="text-sm font-bold text-slate-800 bg-white px-2.5 py-1 rounded-xl border-2 border-emerald-200 focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div id="scanned-items-list" class="space-y-2"></div>
+
+                <button id="add-scanned-row-btn" type="button" class="w-full py-2.5 border-2 border-dashed border-slate-300 hover:border-emerald-500 hover:text-emerald-600 text-slate-500 rounded-2xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>+ Add Row</span>
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <div id="scan-modal-footer" class="px-5 py-3.5 border-t-2 border-slate-100 bg-slate-50 flex items-center justify-between gap-3 hidden">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500 uppercase">Scanned Total</p>
+                    <p id="scan-review-total" class="font-arcade text-lg font-bold text-emerald-700">₹0</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="scan-cancel-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200 cursor-pointer">Cancel</button>
+                    <button id="scan-save-btn" type="button" class="btn-3d btn-3d-emerald px-5 py-2.5 rounded-2xl text-xs font-arcade font-bold text-white">Collect All Loot (+35 XP)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: CUSTOM CONFIRMATION DIALOG          -->
+    <!-- ========================================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl border-2 border-slate-200 w-full max-w-sm p-5 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 text-xl flex items-center justify-center shrink-0">
+                    ⚠️
+                </div>
+                <div>
+                    <h3 id="confirm-title" class="text-base font-bold text-slate-900">Are you sure?</h3>
+                    <p id="confirm-message" class="text-xs text-slate-500 mt-0.5">This action cannot be undone.</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button id="confirm-cancel-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+                <button id="confirm-action-btn" type="button" class="btn-3d px-4 py-2 rounded-xl text-xs font-arcade font-bold bg-rose-600 border-b-4 border-rose-800 text-white">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-20 right-3 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ========================================== -->
+    <!-- APPLICATION LOGIC                          -->
+    <!-- ========================================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            // --- Constants & Progression Config ---
+            const STORAGE_KEY = 'bill_loot_v1';
+            const LOGO_STORAGE_KEY = 'bill_loot_custom_logo';
+            const LEGACY_KEYS = ['freshledger_quest_v1', 'freshledger_v1', 'freshledger_data_v1'];
+
+            const RANKS = [
+                { level: 1, title: 'Market Novice', minXp: 0 },
+                { level: 2, title: 'Bargain Hunter', minXp: 100 },
+                { level: 3, title: 'Pantry Pro', minXp: 250 },
+                { level: 4, title: 'Budget Knight', minXp: 500 },
+                { level: 5, title: 'Loot Master', minXp: 900 },
+                { level: 6, title: 'Grandmaster Grocer', minXp: 1500 }
+            ];
+
+            const BADGE_DEFS = [
+                { id: 'first_loot', icon: '🛍️', name: 'First Loot', desc: 'Log your first grocery item or quest' },
+                { id: 'laser_raider', icon: '📸', name: 'Laser Raider', desc: 'Scan a receipt using the AI scanner' },
+                { id: 'daily_discipline', icon: '📅', name: 'Daily Discipline', desc: 'Check 7+ days for a daily quest' },
+                { id: 'pantry_collector', icon: '🧺', name: 'Pantry Collector', desc: 'Log 10+ grocery items in your vault' },
+                { id: 'high_roller', icon: '💎', name: 'High Roller', desc: 'Track ₹2,000+ in total groceries' },
+                { id: 'grandmaster_grocer', icon: '👑', name: 'Grandmaster Grocer', desc: 'Reach 500+ total Hero XP' }
+            ];
+
+            const QUEST_PRESETS = [
+                { emoji: '🥛', label: 'Milk' },
+                { emoji: '📰', label: 'Paper' },
+                { emoji: '🍱', label: 'Tiffin' },
+                { emoji: '🍞', label: 'Bread' },
+                { emoji: '🥚', label: 'Eggs' },
+                { emoji: '💧', label: 'Water' },
+                { emoji: '🍌', label: 'Fruits' },
+                { emoji: '🛒', label: 'Custom' }
+            ];
+
+            // --- Application State ---
+            let appState = {
+                randomBuys: [],
+                recurringItems: [],
+                monthlyChecks: {},
+                gamification: {
+                    xp: 0,
+                    streak: 1,
+                    lastActiveDate: null,
+                    soundEnabled: true,
+                    badges: []
+                }
+            };
+
+            let currentTab = 'random';
+            let selectedEmoji = QUEST_PRESETS[0].emoji;
+            let scannedDraftItems = [];
+            let confirmCallback = null;
+            let displayedRandomTotal = 0;
+            let displayedGrandTotal = 0;
+
+            // --- Date & Formatting Helpers ---
+            function getTodayISO() {
+                const d = new Date();
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                return `${yyyy}-${mm}-${dd}`;
+            }
+
+            function getCurrentMonthISO() {
+                return getTodayISO().slice(0, 7);
+            }
+
+            function getSelectedMonth() {
+                const picker = document.getElementById('global-month-picker');
+                return (picker && picker.value) ? picker.value : getCurrentMonthISO();
+            }
+
+            function getDefaultDateForSelectedMonth() {
+                const selectedMonth = getSelectedMonth();
+                const todayISO = getTodayISO();
+                if (selectedMonth === todayISO.slice(0, 7)) {
+                    return todayISO;
+                }
+                return `${selectedMonth}-01`;
+            }
+
+            function getDaysInMonth(ym) {
+                const parts = (ym || getCurrentMonthISO()).split('-');
+                const year = parseInt(parts[0], 10);
+                const month = parseInt(parts[1], 10);
+                return new Date(year, month, 0).getDate();
+            }
+
+            function formatINR(amount) {
+                const num = Number(amount) || 0;
+                const hasDecimals = Math.abs(num % 1) > 0.001;
+                return '₹' + num.toLocaleString('en-IN', {
+                    minimumFractionDigits: hasDecimals ? 2 : 0,
+                    maximumFractionDigits: 2
+                });
+            }
+
+            function formatMonthLabel(ym) {
+                if (!ym || !ym.includes('-')) return '';
+                const [y, m] = ym.split('-');
+                const date = new Date(Number(y), Number(m) - 1, 1);
+                return date.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+            }
+
+            function formatShortDate(isoDate) {
+                if (!isoDate) return '';
+                const date = new Date(isoDate + 'T00:00:00');
+                if (isNaN(date.getTime())) return isoDate;
+                return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+            }
+
+            function formatFullDate(isoDate) {
+                if (!isoDate) return '';
+                const date = new Date(isoDate + 'T00:00:00');
+                if (isNaN(date.getTime())) return isoDate;
+                return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+            }
+
+            function generateId() {
+                return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+            }
+
+            function escapeHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function highlightMatch(text, query) {
+                const safeText = escapeHtml(text);
+                if (!query) return safeText;
+                const escapedQuery = escapeHtml(query).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                try {
+                    const regex = new RegExp(`(${escapedQuery})`, 'gi');
+                    return safeText.replace(regex, '<mark class="bg-amber-200 text-amber-950 rounded px-0.5">$1</mark>');
+                } catch (e) {
+                    return safeText;
+                }
+            }
+
+            // --- Local Storage Persistence ---
+            function loadState() {
+                try {
+                    let raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) {
+                        for (const legacyKey of LEGACY_KEYS) {
+                            const legacyRaw = localStorage.getItem(legacyKey);
+                            if (legacyRaw) {
+                                raw = legacyRaw;
+                                break;
+                            }
+                        }
+                    }
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        appState.randomBuys = Array.isArray(parsed.randomBuys) ? parsed.randomBuys : [];
+                        appState.recurringItems = Array.isArray(parsed.recurringItems) ? parsed.recurringItems : [];
+                        appState.monthlyChecks = (parsed.monthlyChecks && typeof parsed.monthlyChecks === 'object') ? parsed.monthlyChecks : {};
+                        if (parsed.gamification && typeof parsed.gamification === 'object') {
+                            appState.gamification = {
+                                xp: Number(parsed.gamification.xp) || 0,
+                                streak: Number(parsed.gamification.streak) || 1,
+                                lastActiveDate: parsed.gamification.lastActiveDate || null,
+                                soundEnabled: parsed.gamification.soundEnabled !== false,
+                                badges: Array.isArray(parsed.gamification.badges) ? parsed.gamification.badges : []
+                            };
+                        }
+                    }
+                } catch (err) {
+                    console.error('Failed to load state:', err);
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                } catch (err) {
+                    console.error('Failed to save state:', err);
+                    showToast('Storage full! Export a JSON backup.', 'error');
+                }
+            }
+
+            // --- Web Audio API Synthesizer ---
+            let audioCtx = null;
+
+            function getAudioCtx() {
+                try {
+                    if (!audioCtx) {
+                        const Ctx = window.AudioContext || window.webkitAudioContext;
+                        if (Ctx) audioCtx = new Ctx();
+                    }
+                    if (audioCtx && audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+                    return audioCtx;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function playSfx(type) {
+                if (!appState.gamification.soundEnabled) return;
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+
+                try {
+                    const now = ctx.currentTime;
+                    if (type === 'coin') {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(987.77, now);
+                        osc.frequency.setValueAtTime(1318.51, now + 0.07);
+                        gain.gain.setValueAtTime(0.14, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.29);
+                    } else if (type === 'pop') {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(360, now);
+                        osc.frequency.exponentialRampToValueAtTime(720, now + 0.08);
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.12);
+                    } else if (type === 'unpop') {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(420, now);
+                        osc.frequency.exponentialRampToValueAtTime(220, now + 0.08);
+                        gain.gain.setValueAtTime(0.12, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.11);
+                    } else if (type === 'scan') {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(520, now);
+                        osc.frequency.exponentialRampToValueAtTime(1040, now + 0.22);
+                        gain.gain.setValueAtTime(0.1, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.31);
+                    } else if (type === 'levelup') {
+                        const notes = [523.25, 659.25, 783.99, 1046.5];
+                        notes.forEach((freq, i) => {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.type = 'triangle';
+                            const start = now + i * 0.09;
+                            osc.frequency.setValueAtTime(freq, start);
+                            gain.gain.setValueAtTime(0.15, start);
+                            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.32);
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.start(start);
+                            osc.stop(start + 0.34);
+                        });
+                    }
+                } catch (e) {
+                    // Ignore audio context errors
+                }
+            }
+
+            function updateSoundIcon() {
+                const icon = document.getElementById('sound-icon');
+                if (!icon) return;
+                icon.textContent = appState.gamification.soundEnabled ? '🔊' : '🔇';
+            }
+
+            function toggleSound() {
+                appState.gamification.soundEnabled = !appState.gamification.soundEnabled;
+                saveState();
+                updateSoundIcon();
+                if (appState.gamification.soundEnabled) {
+                    playSfx('pop');
+                    showToast('Sound Effects ON 🔊');
+                } else {
+                    showToast('Sound Effects OFF 🔇');
+                }
+            }
+
+            // --- Confetti & Coin Particle Engine ---
+            const fxCanvas = document.getElementById('fx-canvas');
+            const fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
+            let particles = [];
+            let fxAnimating = false;
+
+            function resizeFxCanvas() {
+                if (!fxCanvas) return;
+                fxCanvas.width = window.innerWidth;
+                fxCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeFxCanvas);
+            resizeFxCanvas();
+
+            function triggerConfettiBurst(originX, originY, count = 36) {
+                if (!fxCtx) return;
+                const ox = typeof originX === 'number' ? originX : window.innerWidth / 2;
+                const oy = typeof originY === 'number' ? originY : window.innerHeight / 3;
+                const colors = ['#10b981', '#fbbf24', '#34d399', '#f59e0b', '#38bdf8', '#fb7185'];
+
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 3 + Math.random() * 7;
+                    const isCoin = Math.random() < 0.32;
+                    particles.push({
+                        x: ox,
+                        y: oy,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 4,
+                        size: isCoin ? 9 : (5 + Math.random() * 5),
+                        color: isCoin ? '#fbbf24' : colors[Math.floor(Math.random() * colors.length)],
+                        rotation: Math.random() * 360,
+                        rotSpeed: (Math.random() - 0.5) * 12,
+                        alpha: 1,
+                        isCoin
+                    });
+                }
+                if (!fxAnimating) {
+                    fxAnimating = true;
+                    requestAnimationFrame(animateParticles);
+                }
+            }
+
+            function animateParticles() {
+                if (!fxCtx || !fxCanvas) return;
+                fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.28;
+                    p.vx *= 0.99;
+                    p.rotation += p.rotSpeed;
+                    p.alpha -= 0.015;
+
+                    if (p.alpha <= 0 || p.y > fxCanvas.height + 30) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+
+                    fxCtx.save();
+                    fxCtx.globalAlpha = Math.max(0, p.alpha);
+                    fxCtx.translate(p.x, p.y);
+                    fxCtx.rotate((p.rotation * Math.PI) / 180);
+
+                    if (p.isCoin) {
+                        fxCtx.beginPath();
+                        fxCtx.arc(0, 0, p.size, 0, Math.PI * 2);
+                        fxCtx.fillStyle = '#fbbf24';
+                        fxCtx.fill();
+                        fxCtx.lineWidth = 2;
+                        fxCtx.strokeStyle = '#b45309';
+                        fxCtx.stroke();
+                        fxCtx.fillStyle = '#92400e';
+                        fxCtx.font = 'bold 10px sans-serif';
+                        fxCtx.textAlign = 'center';
+                        fxCtx.textBaseline = 'middle';
+                        fxCtx.fillText('₹', 0, 1);
+                    } else {
+                        fxCtx.fillStyle = p.color;
+                        fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                    }
+                    fxCtx.restore();
+                }
+
+                if (particles.length > 0) {
+                    requestAnimationFrame(animateParticles);
+                } else {
+                    fxAnimating = false;
+                    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+                }
+            }
+
+            function spawnFloatingText(text, x, y, colorClass = 'text-emerald-600') {
+                const el = document.createElement('div');
+                el.className = `floating-pop text-base sm:text-lg ${colorClass}`;
+                el.textContent = text;
+                el.style.left = `${x}px`;
+                el.style.top = `${y}px`;
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 950);
+            }
+
+            function animateNumber(el, fromVal, toVal, duration = 450) {
+                if (!el) return;
+                const start = performance.now();
+                function step(now) {
+                    const progress = Math.min((now - start) / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const current = fromVal + (toVal - fromVal) * eased;
+                    el.textContent = formatINR(Math.round(current * 100) / 100);
+                    if (progress < 1) {
+                        requestAnimationFrame(step);
+                    } else {
+                        el.textContent = formatINR(toVal);
+                    }
+                }
+                requestAnimationFrame(step);
+            }
+
+            // --- Gamification: Ranks, XP, Streak & Badges ---
+            function getRankInfo(xp) {
+                let current = RANKS[0];
+                let next = RANKS[1] || null;
+                for (let i = 0; i < RANKS.length; i++) {
+                    if (xp >= RANKS[i].minXp) {
+                        current = RANKS[i];
+                        next = RANKS[i + 1] || null;
+                    }
+                }
+                return { current, next };
+            }
+
+            function recordDailyActivity() {
+                const today = getTodayISO();
+                const last = appState.gamification.lastActiveDate;
+                if (!last) {
+                    appState.gamification.streak = 1;
+                    appState.gamification.lastActiveDate = today;
+                } else if (last !== today) {
+                    const lastDate = new Date(last + 'T00:00:00');
+                    const todayDate = new Date(today + 'T00:00:00');
+                    const diffDays = Math.round((todayDate - lastDate) / (1000 * 60 * 60 * 24));
+                    if (diffDays === 1) {
+                        appState.gamification.streak = (appState.gamification.streak || 1) + 1;
+                    } else if (diffDays > 1) {
+                        appState.gamification.streak = 1;
+                    }
+                    appState.gamification.lastActiveDate = today;
+                }
+            }
+
+            function unlockBadge(badgeId) {
+                if (!Array.isArray(appState.gamification.badges)) {
+                    appState.gamification.badges = [];
+                }
+                if (!appState.gamification.badges.includes(badgeId)) {
+                    appState.gamification.badges.push(badgeId);
+                    const def = BADGE_DEFS.find(b => b.id === badgeId);
+                    if (def) {
+                        showToast(`Badge Unlocked: ${def.icon} ${def.name}!`);
+                    }
+                }
+            }
+
+            function checkAndUnlockBadges() {
+                let totalChecks = 0;
+                let maxItemChecks = 0;
+                let allTimeQuestSpend = 0;
+
+                Object.keys(appState.monthlyChecks).forEach(ym => {
+                    const monthObj = appState.monthlyChecks[ym] || {};
+                    Object.keys(monthObj).forEach(itemId => {
+                        const len = Array.isArray(monthObj[itemId]) ? monthObj[itemId].length : 0;
+                        totalChecks += len;
+                        if (len > maxItemChecks) maxItemChecks = len;
+                        const quest = appState.recurringItems.find(q => q.id === itemId);
+                        if (quest) {
+                            allTimeQuestSpend += len * Number(quest.dailyPrice);
+                        }
+                    });
+                });
+
+                const allTimeRandomSpend = appState.randomBuys.reduce((sum, i) => sum + Number(i.price), 0);
+                const combinedSpend = allTimeRandomSpend + allTimeQuestSpend;
+
+                if (appState.randomBuys.length > 0 || totalChecks > 0) {
+                    unlockBadge('first_loot');
+                }
+                if (maxItemChecks >= 7) {
+                    unlockBadge('daily_discipline');
+                }
+                if (appState.randomBuys.length >= 10) {
+                    unlockBadge('pantry_collector');
+                }
+                if (combinedSpend >= 2000) {
+                    unlockBadge('high_roller');
+                }
+                if ((appState.gamification.xp || 0) >= 500) {
+                    unlockBadge('grandmaster_grocer');
+                }
+            }
+
+            function addXP(amount, popX, popY) {
+                const prevLevel = getRankInfo(appState.gamification.xp).current.level;
+                appState.gamification.xp = Math.max(0, (appState.gamification.xp || 0) + amount);
+                const newLevel = getRankInfo(appState.gamification.xp).current.level;
+
+                if (typeof popX === 'number' && typeof popY === 'number' && amount > 0) {
+                    spawnFloatingText(`+${amount} XP`, popX, popY, 'text-amber-500');
+                }
+
+                checkAndUnlockBadges();
+                saveState();
+                updateHUD();
+
+                if (newLevel > prevLevel) {
+                    const rankTitle = getRankInfo(appState.gamification.xp).current.title;
+                    playSfx('levelup');
+                    celebrateMascot();
+                    triggerConfettiBurst(window.innerWidth / 2, window.innerHeight / 3, 60);
+                    showToast(`LEVEL UP! Lv.${newLevel} ${rankTitle} 🎉`);
+                }
+            }
+
+            function updateHUD() {
+                const xp = appState.gamification.xp || 0;
+                const { current, next } = getRankInfo(xp);
+
+                const badgeEl = document.getElementById('hud-level-badge');
+                const rankEl = document.getElementById('hud-rank-title');
+                const xpBarEl = document.getElementById('hud-xp-bar');
+                const xpTextEl = document.getElementById('hud-xp-text');
+                const streakEl = document.getElementById('hud-streak-count');
+
+                if (badgeEl) badgeEl.textContent = `Lv.${current.level}`;
+                if (rankEl) rankEl.textContent = current.title;
+                if (streakEl) streakEl.textContent = appState.gamification.streak || 1;
+
+                if (next) {
+                    const span = next.minXp - current.minXp;
+                    const progress = Math.min(100, Math.max(0, Math.round(((xp - current.minXp) / span) * 100)));
+                    if (xpBarEl) xpBarEl.style.width = `${progress}%`;
+                    if (xpTextEl) xpTextEl.textContent = `${xp} / ${next.minXp} XP`;
+                } else {
+                    if (xpBarEl) xpBarEl.style.width = '100%';
+                    if (xpTextEl) xpTextEl.textContent = `${xp} XP (MAX)`;
+                }
+            }
+
+            // --- Mascot & Custom Logo Handling ---
+            function showFallbackSvg() {
+                const img = document.getElementById('mascot-img');
+                const svg = document.getElementById('mascot-svg');
+                if (img) img.classList.add('hidden');
+                if (svg) svg.classList.remove('hidden');
+            }
+
+            function loadMascotImageSafely(src) {
+                const img = document.getElementById('mascot-img');
+                const svg = document.getElementById('mascot-svg');
+                if (!img || !svg) return;
+
+                img.onload = () => {
+                    img.classList.remove('hidden');
+                    svg.classList.add('hidden');
+                };
+                img.onerror = () => {
+                    showFallbackSvg();
+                };
+                img.src = src;
+            }
+
+            function applySavedLogo() {
+                try {
+                    const savedLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+                    if (savedLogo) {
+                        loadMascotImageSafely(savedLogo);
+                        return;
+                    }
+                } catch (e) {
+                    // Ignore storage error
+                }
+                loadMascotImageSafely('1000157893.png');
+            }
+
+            function celebrateMascot() {
+                const img = document.getElementById('mascot-img');
+                const svg = document.getElementById('mascot-svg');
+                const target = (img && !img.classList.contains('hidden')) ? img : svg;
+                if (!target) return;
+                target.classList.remove('mascot-idle', 'mascot-celebrate');
+                void target.offsetWidth;
+                target.classList.add('mascot-celebrate');
+                setTimeout(() => {
+                    target.classList.remove('mascot-celebrate');
+                    target.classList.add('mascot-idle');
+                }, 680);
+            }
+
+            function petMascot(event) {
+                playSfx('coin');
+                celebrateMascot();
+                const rect = event.currentTarget.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                triggerConfettiBurst(cx, cy, 24);
+                spawnFloatingText('Bill Loot! ✨', cx, rect.bottom + 8, 'text-emerald-600');
+            }
+
+            function downscaleLogoImage(file, maxDim = 256) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            let { width, height } = img;
+                            if (width > maxDim || height > maxDim) {
+                                if (width > height) {
+                                    height = Math.round((height * maxDim) / width);
+                                    width = maxDim;
+                                } else {
+                                    width = Math.round((width * maxDim) / height);
+                                    height = maxDim;
+                                }
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext('2d');
+                            ctx.clearRect(0, 0, width, height);
+                            ctx.drawImage(img, 0, 0, width, height);
+                            resolve(canvas.toDataURL('image/png'));
+                        };
+                        img.onerror = reject;
+                        img.src = ev.target.result;
+                    };
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // --- Toast Notifications ---
+            function showToast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+                const toast = document.createElement('div');
+                const bg = type === 'error' ? 'bg-rose-600 border-rose-800' : 'bg-slate-900 border-black';
+                toast.className = `${bg} text-white px-4 py-2.5 rounded-2xl border-b-4 shadow-xl text-xs font-arcade font-bold flex items-center gap-2 pointer-events-auto transition-all duration-300`;
+                toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', '-translate-y-2');
+                    setTimeout(() => toast.remove(), 300);
+                }, 2600);
+            }
+
+            // --- Navigation ---
+            function switchTab(tabName) {
+                currentTab = tabName;
+                document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+                const target = document.getElementById(`page-${tabName}`);
+                if (target) target.classList.add('active');
+
+                document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                    const active = btn.dataset.tab === tabName;
+                    btn.className = active
+                        ? 'nav-tab-btn btn-3d flex flex-col items-center justify-center py-2 rounded-2xl font-arcade bg-emerald-100 text-emerald-800 border-2 border-emerald-400 border-b-4 border-b-emerald-500'
+                        : 'nav-tab-btn btn-3d flex flex-col items-center justify-center py-2 rounded-2xl font-arcade bg-slate-50 text-slate-500 border-2 border-transparent hover:bg-slate-100';
+                });
+
+                renderActivePage();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function renderActivePage() {
+                if (currentTab === 'random') renderRandomPage();
+                if (currentTab === 'monthly') renderMonthlyPage();
+                if (currentTab === 'summary') renderSummaryPage();
+            }
+
+            // ==========================================
+            // ON-DEVICE ALL-TIME SEARCH
+            // ==========================================
+            function getCheckedDays(ym, itemId) {
+                return (appState.monthlyChecks && appState.monthlyChecks[ym] && Array.isArray(appState.monthlyChecks[ym][itemId]))
+                    ? appState.monthlyChecks[ym][itemId]
+                    : [];
+            }
+
+            function handleGlobalSearch(rawQuery) {
+                const query = (rawQuery || '').trim();
+                const resultsEl = document.getElementById('global-search-results');
+                const clearBtn = document.getElementById('global-search-clear');
+                if (!resultsEl || !clearBtn) return;
+
+                if (!query) {
+                    resultsEl.classList.add('hidden');
+                    resultsEl.innerHTML = '';
+                    clearBtn.classList.add('hidden');
+                    return;
+                }
+
+                clearBtn.classList.remove('hidden');
+                resultsEl.classList.remove('hidden');
+                const qLower = query.toLowerCase();
+
+                const matchedBuys = appState.randomBuys
+                    .filter(item => {
+                        const nameMatch = (item.name || '').toLowerCase().includes(qLower);
+                        const dateMatch = (item.date || '').includes(qLower) || formatFullDate(item.date).toLowerCase().includes(qLower);
+                        const priceMatch = String(item.price).includes(qLower);
+                        return nameMatch || dateMatch || priceMatch;
+                    })
+                    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+                const matchedQuests = appState.recurringItems
+                    .filter(item => {
+                        const nameMatch = (item.name || '').toLowerCase().includes(qLower);
+                        const priceMatch = String(item.dailyPrice).includes(qLower);
+                        return nameMatch || priceMatch;
+                    })
+                    .map(item => {
+                        let totalDays = 0;
+                        Object.keys(appState.monthlyChecks).forEach(ym => {
+                            totalDays += getCheckedDays(ym, item.id).length;
+                        });
+                        return { ...item, totalDays, allTimeCost: totalDays * Number(item.dailyPrice) };
+                    });
+
+                const totalMatches = matchedBuys.length + matchedQuests.length;
+                const matchedBuysTotal = matchedBuys.reduce((sum, i) => sum + Number(i.price), 0);
+
+                if (totalMatches === 0) {
+                    resultsEl.innerHTML = `
+                        <div class="p-6 text-center">
+                            <div class="text-3xl mb-1.5">🔍</div>
+                            <p class="font-arcade text-sm font-bold text-slate-700">No items found for "${escapeHtml(query)}"</p>
+                            <p class="text-xs text-slate-400 mt-1">Searched all past bills, random buys, and daily quests on your device.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = `
+                    <div class="px-4 py-2.5 bg-emerald-50/90 border-b-2 border-emerald-100 flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-arcade text-xs font-bold text-emerald-800">
+                            Found ${totalMatches} match${totalMatches === 1 ? '' : 'es'} across all history
+                        </span>
+                        ${matchedBuys.length > 0 ? `<span class="text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-300">All-Time Spend: ${formatINR(matchedBuysTotal)}</span>` : ''}
+                    </div>
+                    <div class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                `;
+
+                if (matchedQuests.length > 0) {
+                    html += matchedQuests.map(q => `
+                        <div class="px-4 py-3 flex items-center justify-between gap-3 bg-amber-50/30 hover:bg-amber-50/70 transition-colors">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-lg shrink-0">${q.emoji || '🥛'}</div>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-slate-800 truncate">${highlightMatch(q.name, query)}</p>
+                                    <p class="text-[11px] font-semibold text-emerald-700">Daily Quest • ${formatINR(q.dailyPrice)}/day • ${q.totalDays} days all-time</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="font-arcade text-sm font-bold text-slate-700">${formatINR(q.allTimeCost)}</span>
+                                <button type="button" data-jump-ym="${getSelectedMonth()}" data-jump-tab="monthly" class="search-jump-btn px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-arcade text-[11px] font-bold transition-colors cursor-pointer">
+                                    Open
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                if (matchedBuys.length > 0) {
+                    html += matchedBuys.map(item => {
+                        const ym = (item.date || '').slice(0, 7);
+                        return `
+                            <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-emerald-50/40 transition-colors">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-base shrink-0">🛒</div>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-bold text-slate-800 truncate">${highlightMatch(item.name, query)}</p>
+                                        <p class="text-[11px] font-semibold text-slate-500">${highlightMatch(formatFullDate(item.date), query)}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span class="font-arcade text-sm font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200">${formatINR(item.price)}</span>
+                                    <button type="button" data-jump-ym="${ym}" data-jump-tab="random" class="search-jump-btn px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 font-arcade text-[11px] font-bold transition-colors cursor-pointer">
+                                        ${formatMonthLabel(ym)} →
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                html += `</div>`;
+                resultsEl.innerHTML = html;
+
+                resultsEl.querySelectorAll('.search-jump-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const ym = btn.dataset.jumpYm;
+                        const tab = btn.dataset.jumpTab || 'random';
+                        if (ym) {
+                            const picker = document.getElementById('global-month-picker');
+                            if (picker) picker.value = ym;
+                            document.getElementById('manual-date').value = getDefaultDateForSelectedMonth();
+                        }
+                        clearGlobalSearch(false);
+                        playSfx('pop');
+                        switchTab(tab);
+                        showToast(`Jumped to ${formatMonthLabel(ym)}`);
+                    });
+                });
+            }
+
+            function clearGlobalSearch(withSound = true) {
+                const input = document.getElementById('global-search-input');
+                if (input) input.value = '';
+                handleGlobalSearch('');
+                if (withSound) playSfx('pop');
+            }
+
+            // ==========================================
+            // PAGE 1: LOOT LOG (RANDOM BUYS)
+            // ==========================================
+            function renderRandomPage() {
+                const selectedMonth = getSelectedMonth();
+                const monthLabelEl = document.getElementById('random-month-label');
+                if (monthLabelEl) monthLabelEl.textContent = formatMonthLabel(selectedMonth);
+
+                const filtered = appState.randomBuys
+                    .filter(item => item.date && item.date.startsWith(selectedMonth))
+                    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+                const total = filtered.reduce((sum, item) => sum + Number(item.price), 0);
+                animateNumber(document.getElementById('random-month-total'), displayedRandomTotal, total);
+                displayedRandomTotal = total;
+
+                const countEl = document.getElementById('random-items-count');
+                if (countEl) countEl.textContent = filtered.length;
+
+                const listEl = document.getElementById('random-expense-list');
+                if (!listEl) return;
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="p-8 text-center">
+                            <div class="text-4xl mb-2">🎒</div>
+                            <p class="font-arcade text-sm font-bold text-slate-700">Your Loot Bag is Empty!</p>
+                            <p class="text-xs text-slate-400 mt-1">Scan a grocery bill or log a random purchase for ${formatMonthLabel(selectedMonth)}.</p>
+                        </div>
+                    `;
+                } else {
+                    listEl.innerHTML = filtered.map(item => `
+                        <div id="buy-row-${item.id}" class="item-enter px-4 py-3 flex items-center justify-between gap-3 hover:bg-emerald-50/40 transition-colors">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-base shrink-0">🛒</div>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(item.name)}</p>
+                                    <p class="text-[11px] font-semibold text-slate-400">${formatShortDate(item.date)}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2.5 shrink-0">
+                                <span class="font-arcade text-sm font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200">${formatINR(item.price)}</span>
+                                <button type="button" data-delete-buy="${item.id}" class="delete-buy-btn w-8 h-8 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors flex items-center justify-center cursor-pointer" title="Delete">
+                                    🗑️
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    listEl.querySelectorAll('.delete-buy-btn').forEach(btn => {
+                        btn.addEventListener('click', () => deleteRandomBuy(btn.dataset.deleteBuy));
+                    });
+                }
+            }
+
+            function deleteRandomBuy(id) {
+                playSfx('unpop');
+                const row = document.getElementById(`buy-row-${id}`);
+                const finalize = () => {
+                    appState.randomBuys = appState.randomBuys.filter(i => i.id !== id);
+                    saveState();
+                    renderRandomPage();
+                    const searchInput = document.getElementById('global-search-input');
+                    if (searchInput && searchInput.value.trim()) {
+                        handleGlobalSearch(searchInput.value);
+                    }
+                };
+                if (row) {
+                    row.classList.add('item-exit');
+                    setTimeout(finalize, 200);
+                } else {
+                    finalize();
+                }
+            }
+
+            // --- AI Laser Bill Scanner (/api/scan Serverless Endpoint) ---
+            function compressImageToBase64(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const maxWidth = 1400;
+                            let { width, height } = img;
+                            if (width > maxWidth) {
+                                height = Math.round((height * maxWidth) / width);
+                                width = maxWidth;
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = width;
+                            canvas.height = height;
+                            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                            resolve({
+                                imageBase64: dataUrl.split(',')[1],
+                                mimeType: 'image/jpeg'
+                            });
+                        };
+                        img.onerror = reject;
+                        img.src = event.target.result;
+                    };
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            async function scanBillViaServerless(imageBase64, mimeType) {
+                const res = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ imageBase64, mimeType })
+                });
+
+                let data = null;
+                try {
+                    data = await res.json();
+                } catch (e) {
+                    data = null;
+                }
+
+                if (!res.ok) {
+                    const isLocalOrPreview = window.location.protocol === 'file:' ||
+                        window.location.hostname === 'localhost' ||
+                        window.location.hostname.includes('googleusercontent') ||
+                        window.location.hostname.includes('scf.usercontent');
+
+                    let friendlyMsg = (data && data.error) ? data.error : `Endpoint error (${res.status})`;
+                    if (res.status === 404) {
+                        friendlyMsg = isLocalOrPreview
+                            ? 'Preview mode: /api/scan only runs after deploying to Vercel with api/scan.js.'
+                            : '404: api/scan.js not found. Make sure scan.js is inside an api/ folder.';
+                    }
+                    const err = new Error(friendlyMsg);
+                    err.status = res.status;
+                    throw err;
+                }
+
+                return Array.isArray(data && data.items) ? data.items : [];
+            }
+// ... existing code ... -->
+                        document.getElementById('scan-date-input').value = getDefaultDateForSelectedMonth();
+                        renderScannedReviewList();
+                        showScanModalReview();
+                    } catch (err) {
+                        console.error('Bill scan error:', err);
+                        closeScanModal();
+                        const reason = (err && err.message && !err.message.includes('Failed to fetch'))
+                            ? err.message
+                            : 'Scanner endpoint /api/scan is offline in preview — deploy with api/scan.js on Vercel.';
+                        showScannerStatusBanner(reason);
+                        showToast(reason, 'error');
+                    } finally {
+                        URL.revokeObjectURL(previewUrl);
+                    }
+// ... existing code ... -->
